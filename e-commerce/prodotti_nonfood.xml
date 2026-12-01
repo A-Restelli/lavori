@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalogo negozio="nonfood">
+
+  <prodotto id="N01">
+    <nome>Smartphone Nova X5</nome>
+    <categoria>Smartphone</categoria>
+    <prezzo>449.00</prezzo>
+    <icona>📱</icona>
+    <descrizione>Smartphone 5G con display luminoso e batteria che dura due giorni.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Nova</attributo>
+      <attributo nome="Display">6,4 pollici AMOLED</attributo>
+      <attributo nome="Memoria">128 GB</attributo>
+      <attributo nome="RAM">8 GB</attributo>
+      <attributo nome="Batteria">5000 mAh</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N02">
+    <nome>Smartphone Aurora Pro</nome>
+    <categoria>Smartphone</categoria>
+    <prezzo>899.00</prezzo>
+    <icona>📱</icona>
+    <descrizione>Il top di gamma con fotocamera da 50 MP e ricarica rapida.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Aurora</attributo>
+      <attributo nome="Display">6,7 pollici LTPO</attributo>
+      <attributo nome="Memoria">256 GB</attributo>
+      <attributo nome="RAM">12 GB</attributo>
+      <attributo nome="Fotocamera">50 MP</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N03">
+    <nome>Laptop Vortex 15</nome>
+    <categoria>Laptop</categoria>
+    <prezzo>799.00</prezzo>
+    <icona>💻</icona>
+    <descrizione>Portatile per studio e lavoro, veloce e leggero.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Vortex</attributo>
+      <attributo nome="Processore">8 core</attributo>
+      <attributo nome="RAM">16 GB</attributo>
+      <attributo nome="SSD">512 GB</attributo>
+      <attributo nome="Schermo">15,6 pollici Full HD</attributo>
+      <attributo nome="Peso">1,7 kg</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N04">
+    <nome>Laptop Aurora Air 13</nome>
+    <categoria>Laptop</categoria>
+    <prezzo>1299.00</prezzo>
+    <icona>💻</icona>
+    <descrizione>Ultraportatile in alluminio con autonomia fino a 18 ore.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Aurora</attributo>
+      <attributo nome="Processore">10 core</attributo>
+      <attributo nome="RAM">16 GB</attributo>
+      <attributo nome="SSD">1 TB</attributo>
+      <attributo nome="Schermo">13,3 pollici 2K</attributo>
+      <attributo nome="Peso">1,2 kg</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N05">
+    <nome>Tablet Nova Tab 11</nome>
+    <categoria>Tablet</categoria>
+    <prezzo>329.00</prezzo>
+    <icona>📲</icona>
+    <descrizione>Tablet da 11 pollici per studio, video e lettura.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Nova</attributo>
+      <attributo nome="Display">11 pollici</attributo>
+      <attributo nome="Memoria">128 GB</attributo>
+      <attributo nome="Connettività">Wi-Fi 6</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N06">
+    <nome>Cuffie wireless Sonic ANC</nome>
+    <categoria>Audio</categoria>
+    <prezzo>129.00</prezzo>
+    <icona>🎧</icona>
+    <descrizione>Cuffie over-ear con cancellazione attiva del rumore.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Sonic</attributo>
+      <attributo nome="Autonomia">30 ore</attributo>
+      <attributo nome="Cancellazione rumore">Attiva</attributo>
+      <attributo nome="Connessione">Bluetooth 5.3</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N07">
+    <nome>Smartwatch Pulse S</nome>
+    <categoria>Wearable</categoria>
+    <prezzo>189.00</prezzo>
+    <icona>⌚</icona>
+    <descrizione>Orologio smart con GPS, monitoraggio sportivo e del sonno.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Pulse</attributo>
+      <attributo nome="Cassa">44 mm</attributo>
+      <attributo nome="GPS">Integrato</attributo>
+      <attributo nome="Resistenza all'acqua">5 ATM</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N08">
+    <nome>Motocicletta Roadster 650</nome>
+    <categoria>Motocicli</categoria>
+    <prezzo>7490.00</prezzo>
+    <icona>🏍️</icona>
+    <descrizione>Naked bicilindrica agile e divertente, adatta a città e viaggi.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Vortex Motors</attributo>
+      <attributo nome="Cilindrata">649 cc</attributo>
+      <attributo nome="Potenza">75 CV</attributo>
+      <attributo nome="Cambio">6 marce</attributo>
+      <attributo nome="Alimentazione">Benzina</attributo>
+      <attributo nome="Anno">2026</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N09">
+    <nome>Scooter City 125</nome>
+    <categoria>Motocicli</categoria>
+    <prezzo>3190.00</prezzo>
+    <icona>🛵</icona>
+    <descrizione>Scooter economico e pratico per gli spostamenti quotidiani.</descrizione>
+    <attributi>
+      <attributo nome="Marca">City Moto</attributo>
+      <attributo nome="Cilindrata">125 cc</attributo>
+      <attributo nome="Potenza">11 CV</attributo>
+      <attributo nome="Cambio">Automatico</attributo>
+      <attributo nome="Anno">2026</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N10">
+    <nome>Utilitaria Citty 1.2</nome>
+    <categoria>Autoveicoli</categoria>
+    <prezzo>14900.00</prezzo>
+    <icona>🚗</icona>
+    <descrizione>Utilitaria a cinque porte, compatta fuori e spaziosa dentro.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Aurora Auto</attributo>
+      <attributo nome="Alimentazione">Benzina</attributo>
+      <attributo nome="Cilindrata">1.199 cc</attributo>
+      <attributo nome="Potenza">82 CV</attributo>
+      <attributo nome="Cambio">Manuale</attributo>
+      <attributo nome="Porte">5</attributo>
+      <attributo nome="Anno">2026</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N11">
+    <nome>SUV Terra Hybrid</nome>
+    <categoria>Autoveicoli</categoria>
+    <prezzo>31900.00</prezzo>
+    <icona>🚙</icona>
+    <descrizione>SUV ibrido per la famiglia, comodo in città e in viaggio.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Terra</attributo>
+      <attributo nome="Alimentazione">Ibrida</attributo>
+      <attributo nome="Potenza">140 CV</attributo>
+      <attributo nome="Cambio">Automatico</attributo>
+      <attributo nome="Bagagliaio">480 litri</attributo>
+      <attributo nome="Anno">2026</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N12">
+    <nome>Aspirapolvere robot Clean R2</nome>
+    <categoria>Elettrodomestici</categoria>
+    <prezzo>249.00</prezzo>
+    <icona>🧹</icona>
+    <descrizione>Robot aspirapolvere con mappatura della casa e svuotamento semplice.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Clean</attributo>
+      <attributo nome="Autonomia">120 minuti</attributo>
+      <attributo nome="Capacità serbatoio">0,4 litri</attributo>
+      <attributo nome="Controllo">App e comandi vocali</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N13">
+    <nome>Macchina espresso Barista</nome>
+    <categoria>Elettrodomestici</categoria>
+    <prezzo>189.00</prezzo>
+    <icona>☕</icona>
+    <descrizione>Macchina per caffè espresso con pompa a 15 bar e lancia vapore.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Barista</attributo>
+      <attributo nome="Pressione">15 bar</attributo>
+      <attributo nome="Serbatoio">1,5 litri</attributo>
+      <attributo nome="Potenza">1350 W</attributo>
+    </attributi>
+  </prodotto>
+
+  <prodotto id="N14">
+    <nome>Bicicletta elettrica Urban E</nome>
+    <categoria>Biciclette</categoria>
+    <prezzo>1390.00</prezzo>
+    <icona>🚲</icona>
+    <descrizione>E-bike urbana con pedalata assistita e batteria rimovibile.</descrizione>
+    <attributi>
+      <attributo nome="Marca">Urban</attributo>
+      <attributo nome="Motore">250 W</attributo>
+      <attributo nome="Batteria">500 Wh</attributo>
+      <attributo nome="Autonomia">fino a 80 km</attributo>
+      <attributo nome="Cambio">7 rapporti</attributo>
+    </attributi>
+  </prodotto>
+
+</catalogo>

@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarketHub - Negozio online</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, Arial, sans-serif; background: #f3f4f6; color: #374151; line-height: 1.4; }
+  [hidden] { display: none !important; }
+  button { font: inherit; cursor: pointer; }
+
+  /* intestazione e reparti */
+  .top { background: #111827; color: #fff; display: flex; align-items: center; gap: 16px; padding: 10px 24px; position: sticky; top: 0; z-index: 50; }
+  .logo { font-size: 1.4rem; font-weight: 800; color: #fff; text-decoration: none; }
+  .logo span { color: #fbbf24; }
+  .top input { flex: 1; max-width: 680px; padding: 10px 14px; border: 0; border-radius: 8px; font: inherit; }
+  .cart-btn { margin-left: auto; background: none; border: 1px solid #4b5563; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+  #badge { background: #fbbf24; color: #111827; border-radius: 10px; padding: 1px 7px; font-size: .75rem; margin-left: 4px; }
+  .reparti { background: #1f2937; display: flex; padding: 0 24px; overflow-x: auto; }
+  .reparti button { background: none; border: 0; border-bottom: 3px solid transparent; color: #d1d5db; padding: 11px 16px; font-weight: 600; white-space: nowrap; }
+  .reparti button.attivo { color: #fff; border-bottom-color: #fbbf24; }
+  #messaggi p { background: #fef2f2; color: #b91c1c; padding: 10px 24px; text-align: center; }
+
+  /* negozio */
+  .shop { max-width: 1280px; margin: 0 auto; padding: 18px 24px 48px; display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: start; }
+  .sidebar { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(17,24,39,.12); display: grid; gap: 16px; }
+  .sidebar h3 { font-size: .8rem; color: #6b7280; margin-bottom: 6px; }
+  .sidebar select, .sidebar input { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }
+  .prezzi { display: flex; align-items: center; gap: 6px; }
+  .barra { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .barra h1 { font-size: 1.2rem; color: #111827; }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .vuoto { grid-column: 1 / -1; text-align: center; padding: 48px 16px; background: #fff; border-radius: 10px; color: #6b7280; }
+  .prod { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(17,24,39,.12); display: flex; flex-direction: column; overflow: hidden; }
+  .prod-img { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3.4rem; }
+  .food { background: #ecfdf3; }
+  .nonfood { background: #eff6ff; }
+  .prod-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .cat { font-size: .75rem; color: #6b7280; font-weight: 600; }
+  .prod-body h3 { font-size: 1rem; color: #111827; }
+  .desc { font-size: .82rem; color: #6b7280; }
+  .attr { list-style: none; font-size: .78rem; border-top: 1px solid #e5e7eb; padding-top: 6px; }
+  .attr:empty { display: none; }
+  .prod-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; }
+  .prezzo { font-size: 1.15rem; font-weight: 800; color: #111827; }
+  .prezzo small { font-size: .75rem; font-weight: 400; color: #6b7280; }
+
+  /* pulsanti */
+  .btn { background: #fbbf24; color: #111827; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; }
+  .btn:hover { background: #f59e0b; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-chiaro { background: #fff; border: 1px solid #d1d5db; }
+  .btn-chiaro:hover { background: #f3f4f6; }
+  .link { background: none; border: 0; color: #6b7280; text-decoration: underline; padding: 0; font-size: .8rem; }
+
+  /* carrello */
+  .drawer { display: none; position: fixed; top: 0; right: 0; width: min(400px, 100%); height: 100%; background: #fff; z-index: 100; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,.25); }
+  .drawer.aperto { display: flex; }
+  .drawer-h { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #e5e7eb; }
+  .x { background: none; border: 0; font-size: 1.6rem; color: #6b7280; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 4px 20px; }
+  .drawer-f { padding: 16px 20px; border-top: 1px solid #e5e7eb; display: grid; gap: 10px; }
+  .riga { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e5e7eb; font-size: .9rem; }
+  .riga-ico { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+  .pm { width: 28px; height: 26px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 4px; }
+  .vuoto-carrello { text-align: center; padding: 40px 0; color: #6b7280; }
+
+  /* cassa e conferma */
+  .cassa { max-width: 1100px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+  .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(17,24,39,.12); padding: 24px; }
+  .card h2 { font-size: 1.15rem; color: #111827; margin-bottom: 4px; }
+  .campi { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .full { grid-column: 1 / -1; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; font-weight: 700; }
+  label input, label textarea { padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; font-weight: 400; }
+  label textarea { height: 70px; resize: vertical; }
+  #errori { color: #b91c1c; font-size: .85rem; margin-bottom: 12px; }
+  .riep { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e5e7eb; font-size: .9rem; }
+  .riep-tot { font-size: 1.1rem; border-bottom: 0; border-top: 2px solid #111827; margin-top: 6px; }
+  .conferma { max-width: 640px; margin: 32px auto; padding: 0 24px; text-align: center; }
+  .conferma p { margin: 10px 0 20px; }
+  .foot { text-align: center; color: #6b7280; font-size: .78rem; padding: 0 16px 24px; }
+
+  @media (max-width: 800px) {
+    .shop, .cassa { grid-template-columns: 1fr; padding: 14px; }
+    .top { flex-wrap: wrap; padding: 10px 14px; }
+    .top input { order: 3; flex-basis: 100%; max-width: none; }
+    .campi { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ============ INTESTAZIONE ============ -->
+<header class="top">
+  <a class="logo" href="#" onclick="mostra('negozio'); return false;">Market<span>Hub</span></a>
+  <input id="ricerca" type="search" placeholder="Cerca prodotti, categorie..." oninput="cerca()">
+  <button class="cart-btn" onclick="apriCarrello()">🛒 Carrello <span id="badge">0</span></button>
+</header>
+
+<nav class="reparti">
+  <button class="attivo" onclick="impostaReparto('tutti', this)">Tutti i prodotti</button>
+  <button onclick="impostaReparto('food', this)">Food</button>
+  <button onclick="impostaReparto('nonfood', this)">Non food</button>
+</nav>
+
+<!-- qui compaiono gli eventuali errori di lettura dei file -->
+<div id="messaggi"></div>
+
+<!-- ============ VISTA: NEGOZIO ============ -->
+<main class="shop" id="vistaNegozio">
+  <aside class="sidebar">
+    <div>
+      <h3>Categoria</h3>
+      <select id="categoria" onchange="mostraProdotti()">
+        <option value="">Tutte le categorie</option>
+      </select>
+    </div>
+    <div>
+      <h3>Prezzo (€)</h3>
+      <div class="prezzi">
+        <input id="prezzoMin" type="number" min="0" placeholder="Min" oninput="mostraProdotti()">
+        –
+        <input id="prezzoMax" type="number" min="0" placeholder="Max" oninput="mostraProdotti()">
+      </div>
+    </div>
+    <div>
+      <h3>Ordina per</h3>
+      <select id="ordine" onchange="mostraProdotti()">
+        <option value="rilevanza">In evidenza</option>
+        <option value="prezzo-asc">Prezzo crescente</option>
+        <option value="prezzo-desc">Prezzo decrescente</option>
+        <option value="nome">Nome A-Z</option>
+      </select>
+    </div>
+    <button class="btn btn-chiaro" onclick="azzeraFiltri()">Azzera filtri</button>
+  </aside>
+
+  <section>
+    <div class="barra">
+      <h1 id="titolo">Tutti i prodotti</h1>
+      <span id="conteggio"></span>
+    </div>
+    <div id="griglia" class="griglia">
+      <p class="vuoto">Caricamento del catalogo…</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ VISTA: CASSA ============ -->
+<main class="cassa" id="vistaCassa" hidden>
+  <div>
+    <button class="link" onclick="mostra('negozio')">← Continua gli acquisti</button>
+    <form class="card" id="formAcquirente" onsubmit="inviaOrdine(); return false;" novalidate>
+      <h2>I tuoi dati</h2>
+      <p>Servono per intestare lo scontrino. I campi con * sono obbligatori.</p>
+      <div class="campi">
+        <label>Nome * <input id="f-nome" type="text"></label>
+        <label>Cognome * <input id="f-cognome" type="text"></label>
+        <label>E-mail * <input id="f-email" type="email"></label>
+        <label>Telefono <input id="f-telefono" type="tel"></label>
+        <label class="full">Indirizzo di spedizione * <input id="f-indirizzo" type="text" placeholder="Via, numero civico"></label>
+        <label>Città * <input id="f-citta" type="text"></label>
+        <label>CAP * <input id="f-cap" type="text" maxlength="5"></label>
+        <label class="full">Note per la spedizione <textarea id="f-note"></textarea></label>
+      </div>
+      <div id="errori"></div>
+      <button class="btn" type="submit" style="width:100%">Conferma ordine e scarica lo scontrino PDF</button>
+    </form>
+  </div>
+  <aside class="card">
+    <h2>Riepilogo ordine</h2>
+    <div id="riepilogo"></div>
+  </aside>
+</main>
+
+<!-- ============ VISTA: CONFERMA ============ -->
+<main class="conferma" id="vistaConferma" hidden>
+  <div class="card">
+    <h2>Grazie per l'ordine, <span id="c-nome"></span>!</h2>
+    <p>Scontrino n. <strong id="c-numero"></strong>. Il PDF è stato scaricato.</p>
+    <button class="btn" onclick="mostra('negozio')">Torna al negozio</button>
+  </div>
+</main>
+
+<footer class="foot">MarketHub - progetto didattico. I prezzi sono di fantasia e lo scontrino non ha valore fiscale.</footer>
+
+<!-- ============ CARRELLO ============ -->
+<aside class="drawer" id="drawer">
+  <div class="drawer-h">
+    <h2>Il tuo carrello</h2>
+    <button class="x" onclick="chiudiCarrello()">×</button>
+  </div>
+  <div class="drawer-body" id="carrelloLista"></div>
+  <div class="drawer-f">
+    <p>Totale: <strong id="totaleDrawer">€ 0,00</strong></p>
+    <button id="btnCassa" class="btn" onclick="vaiCassa()" disabled>Vai alla cassa</button>
+    <button id="btnSvuota" class="btn btn-chiaro" onclick="svuota()" disabled>Svuota carrello</button>
+  </div>
+</aside>
+
+
+<script>
+  let catalogo = [];      
+  let carrello = [];      
+  let reparto = "tutti";  
+
+  function elemento(id) {
+    return document.getElementById(id);
+  }
+
+  function arrotonda(n) {
+    return Math.round(n * 100) / 100;
+  }
+
+  function eur(n) {
+    return "€ " + n.toFixed(2).replace(".", ",");
+  }
+
+  function fmtQta(q, unita) {
+    if (unita === "pz") {
+      return String(q);
+    }
+    return String(q).replace(".", ",") + " " + unita;
+  }
+
+  function prezzoUnit(p) {
+    if (p.unita === "pz") {
+      return eur(p.prezzo);
+    }
+    return eur(p.prezzo) + " / " + p.unita;
+  }
+
+  function trova(id) {
+    for (let i = 0; i < catalogo.length; i++) {
+      if (catalogo[i].id === id) {
+        return catalogo[i];
+      }
+    }
+  }
+
+  function posizione(id) {
+    for (let i = 0; i < carrello.length; i++) {
+      if (carrello[i].id === id) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  function totale() {
+    let somma = 0;
+    for (let i = 0; i < carrello.length; i++) {
+      somma = somma + trova(carrello[i].id).prezzo * carrello[i].qta;
+    }
+    return arrotonda(somma);
+  }
+
+  function errore(testo) {
+    elemento("messaggi").innerHTML += "<p>" + testo + "</p>";
+    mostraProdotti();
+  }
+
+  function leggiFood() {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", "prodotti_food.json", true);
+
+    xhr.onload = function() {
+      if (xhr.status === 200) {
+        const dati = JSON.parse(xhr.responseText);  
+
+        for (let i = 0; i < dati.prodotti.length; i++) {
+          const p = dati.prodotti[i];
+          const attributi = [];
+          for (const nome in p.attributi) {
+            attributi.push({ nome: nome, valore: p.attributi[nome] });
+          }
+
+          catalogo.push({
+            id: "food-" + p.id,
+            nome: p.nome,
+            categoria: p.categoria || "Altro",
+            reparto: "food",
+            prezzo: parseFloat(p.prezzo),
+            unita: p.unita || "pz",
+            passo: parseFloat(p.passo) || 1,
+            icona: p.icona || "🛒",
+            descrizione: p.descrizione || "",
+            attributi: attributi
+          });
+        }
+        costruisciCategorie();
+        mostraProdotti();
+      } else {
+        errore("Errore nel caricamento di prodotti_food.json.");
+      }
+    };
+
+    xhr.onerror = function() {
+      errore("Errore nella richiesta di prodotti_food.json (apri la pagina da un server web).");
+    };
+
+    xhr.send();
+  }
+
+  // Prodotti NON FOOD: file XML
+  function leggiNonFood() {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", "prodotti_nonfood.xml", true);
+
+    xhr.onload = function() {
+      if (xhr.status === 200) {
+        const xml = xhr.responseXML;            
+        const nodi = xml.getElementsByTagName("prodotto");
+
+        for (let i = 0; i < nodi.length; i++) {
+          const n = nodi[i];
+
+          const attributi = [];
+          const listaAttr = n.getElementsByTagName("attributo");
+          for (let j = 0; j < listaAttr.length; j++) {
+            attributi.push({ nome: listaAttr[j].getAttribute("nome"), valore: listaAttr[j].textContent });
+          }
+
+          catalogo.push({
+            id: "nonfood-" + n.getAttribute("id"),
+            nome: leggiTag(n, "nome"),
+            categoria: leggiTag(n, "categoria") || "Altro",
+            reparto: "nonfood",
+            prezzo: parseFloat(leggiTag(n, "prezzo")),
+            unita: leggiTag(n, "unita") || "pz",
+            passo: parseFloat(leggiTag(n, "passo")) || 1,
+            icona: leggiTag(n, "icona") || "🛒",
+            descrizione: leggiTag(n, "descrizione"),
+            attributi: attributi
+          });
+        }
+        costruisciCategorie();
+        mostraProdotti();
+      } else {
+        errore("Errore nel caricamento di prodotti_nonfood.xml.");
+      }
+    };
+
+    xhr.onerror = function() {
+      errore("Errore nella richiesta di prodotti_nonfood.xml (apri la pagina da un server web).");
+    };
+
+    xhr.send();
+  }
+
+  function leggiTag(nodo, tag) {
+    const figlio = nodo.getElementsByTagName(tag)[0];
+    if (figlio) {
+      return figlio.textContent.trim();
+    }
+    return "";
+  }
+
+  function costruisciCategorie() {
+    const sel = elemento("categoria");
+    const scelta = sel.value;      
+    const nomi = [];
+
+    for (let i = 0; i < catalogo.length; i++) {
+      const p = catalogo[i];
+      if (reparto === "tutti" || p.reparto === reparto) {
+        if (nomi.indexOf(p.categoria) === -1) {
+          nomi.push(p.categoria);
+        }
+      }
+    }
+    nomi.sort();
+
+    let html = "<option value=''>Tutte le categorie</option>";
+    for (let i = 0; i < nomi.length; i++) {
+      html += "<option>" + nomi[i] + "</option>";
+    }
+    sel.innerHTML = html;
+
+    sel.value = scelta;
+    if (sel.selectedIndex === -1) { 
+      sel.selectedIndex = 0;
+    }
+  }
+
+  function prodottiFiltrati() {
+    const testo = elemento("ricerca").value.toLowerCase();
+    const categoria = elemento("categoria").value;
+    const min = parseFloat(elemento("prezzoMin").value);
+    const max = parseFloat(elemento("prezzoMax").value);
+    const lista = [];
+
+    for (let i = 0; i < catalogo.length; i++) {
+      const p = catalogo[i];
+      if (reparto !== "tutti" && p.reparto !== reparto) continue;
+      if (categoria !== "" && p.categoria !== categoria) continue;
+      if (!isNaN(min) && p.prezzo < min) continue;
+      if (!isNaN(max) && p.prezzo > max) continue;
+      if ((p.nome + " " + p.categoria + " " + p.descrizione).toLowerCase().indexOf(testo) === -1) continue;
+      lista.push(p);
+    }
+
+    const ordine = elemento("ordine").value;
+    if (ordine === "prezzo-asc") {
+      lista.sort(function(a, b) { return a.prezzo - b.prezzo; });
+    }
+    if (ordine === "prezzo-desc") {
+      lista.sort(function(a, b) { return b.prezzo - a.prezzo; });
+    }
+    if (ordine === "nome") {
+      lista.sort(function(a, b) { return a.nome.localeCompare(b.nome); });
+    }
+    return lista;
+  }
+
+  function mostraProdotti() {
+    const lista = prodottiFiltrati();
+    let html = "";
+
+    for (let i = 0; i < lista.length; i++) {
+      const p = lista[i];
+
+      let attr = "";
+      for (let j = 0; j < p.attributi.length; j++) {
+        attr += "<li><b>" + p.attributi[j].nome + ":</b> " + p.attributi[j].valore + "</li>";
+      }
+
+      html += "<article class='prod'>" +
+        "<div class='prod-img " + p.reparto + "'>" + p.icona + "</div>" +
+        "<div class='prod-body'>" +
+          "<span class='cat'>" + p.categoria + "</span>" +
+          "<h3>" + p.nome + "</h3>" +
+          "<p class='desc'>" + p.descrizione + "</p>" +
+          "<ul class='attr'>" + attr + "</ul>" +
+          "<div class='prod-foot'>" +
+            "<div class='prezzo'>" + eur(p.prezzo) + (p.unita !== "pz" ? " <small>/ " + p.unita + "</small>" : "") + "</div>" +
+            "<button class='btn' onclick=\"aggiungi('" + p.id + "')\">Aggiungi</button>" +
+          "</div>" +
+        "</div>" +
+      "</article>";
+    }
+
+    if (html === "") {
+      html = "<p class='vuoto'>Nessun prodotto trovato.</p>";
+    }
+    elemento("griglia").innerHTML = html;
+    elemento("conteggio").textContent = lista.length + " risultati";
+  }
+
+  function impostaReparto(r, tasto) {
+    reparto = r;
+
+    const tasti = document.querySelectorAll(".reparti button");
+    for (let i = 0; i < tasti.length; i++) {
+      tasti[i].classList.remove("attivo");
+    }
+    tasto.classList.add("attivo");
+
+    elemento("titolo").textContent = tasto.textContent;
+    mostra("negozio");
+    costruisciCategorie();
+    mostraProdotti();
+  }
+
+  function cerca() {
+    mostra("negozio");
+    mostraProdotti();
+  }
+
+  function azzeraFiltri() {
+    elemento("ricerca").value = "";
+    elemento("categoria").value = "";
+    elemento("prezzoMin").value = "";
+    elemento("prezzoMax").value = "";
+    elemento("ordine").value = "rilevanza";
+    mostraProdotti();
+  }
+
+  function aggiungi(id) {
+    const p = trova(id);
+    const pos = posizione(id);
+
+    if (pos === -1) {
+      carrello.push({ id: id, qta: p.passo });   
+    } else {
+      carrello[pos].qta = arrotonda(carrello[pos].qta + p.passo);
+    }
+    mostraCarrello();
+  }
+
+  // verso = +1 oppure -1
+  function cambiaQta(id, verso) {
+    const pos = posizione(id);
+    const nuova = arrotonda(carrello[pos].qta + verso * trova(id).passo);
+
+    if (nuova <= 0) {
+      carrello.splice(pos, 1);      
+    } else {
+      carrello[pos].qta = nuova;
+    }
+    mostraCarrello();
+  }
+
+  function rimuovi(id) {
+    carrello.splice(posizione(id), 1);
+    mostraCarrello();
+  }
+
+  function svuota() {
+    carrello = [];
+    mostraCarrello();
+  }
+
+  function mostraCarrello() {
+    let htmlCarrello = "";
+    let htmlRiepilogo = "";
+
+    for (let i = 0; i < carrello.length; i++) {
+      const r = carrello[i];
+      const p = trova(r.id);
+      const importo = arrotonda(p.prezzo * r.qta);
+
+      htmlCarrello += "<div class='riga'>" +
+        "<div class='riga-ico " + p.reparto + "'>" + p.icona + "</div>" +
+        "<div>" +
+          "<b>" + p.nome + "</b><br>" +
+          "<small>" + prezzoUnit(p) + "</small><br>" +
+          "<button class='pm' onclick=\"cambiaQta('" + p.id + "', -1)\">−</button> " +
+          fmtQta(r.qta, p.unita) +
+          " <button class='pm' onclick=\"cambiaQta('" + p.id + "', 1)\">+</button>" +
+        "</div>" +
+        "<div style='text-align:right'><b>" + eur(importo) + "</b><br>" +
+          "<button class='link' onclick=\"rimuovi('" + p.id + "')\">Rimuovi</button></div>" +
+      "</div>";
+
+      htmlRiepilogo += "<div class='riep'><span>" + p.nome + " × " + fmtQta(r.qta, p.unita) + "</span><b>" + eur(importo) + "</b></div>";
+    }
+
+    if (carrello.length === 0) {
+      htmlCarrello = "<p class='vuoto-carrello'>Il tuo carrello è vuoto.</p>";
+    }
+
+    elemento("carrelloLista").innerHTML = htmlCarrello;
+    elemento("riepilogo").innerHTML = htmlRiepilogo + "<div class='riep riep-tot'><span>Totale (IVA inclusa)</span><b>" + eur(totale()) + "</b></div>";
+    elemento("totaleDrawer").textContent = eur(totale());
+    elemento("badge").textContent = carrello.length;
+    elemento("btnCassa").disabled = (carrello.length === 0);
+    elemento("btnSvuota").disabled = (carrello.length === 0);
+  }
+
+  function apriCarrello() {
+    elemento("drawer").classList.add("aperto");
+  }
+
+  function chiudiCarrello() {
+    elemento("drawer").classList.remove("aperto");
+  }
+
+  function mostra(nome) {
+    elemento("vistaNegozio").hidden = (nome !== "negozio");
+    elemento("vistaCassa").hidden = (nome !== "cassa");
+    elemento("vistaConferma").hidden = (nome !== "conferma");
+    window.scrollTo(0, 0);
+  }
+
+  function vaiCassa() {
+    chiudiCarrello();
+    mostra("cassa");
+  }
+
+  function inviaOrdine() {
+    if (carrello.length === 0) {
+      alert("Il carrello è vuoto.");
+      return;
+    }
+
+    const dati = {
+      nome: elemento("f-nome").value.trim(),
+      cognome: elemento("f-cognome").value.trim(),
+      email: elemento("f-email").value.trim(),
+      telefono: elemento("f-telefono").value.trim(),
+      indirizzo: elemento("f-indirizzo").value.trim(),
+      citta: elemento("f-citta").value.trim(),
+      cap: elemento("f-cap").value.trim(),
+      note: elemento("f-note").value.trim()
+    };
+
+    let errori = "";
+    if (dati.nome === "") errori += "Inserisci il nome.<br>";
+    if (dati.cognome === "") errori += "Inserisci il cognome.<br>";
+    if (dati.email.indexOf("@") === -1 || dati.email.indexOf(".") === -1) errori += "Inserisci un'e-mail valida.<br>";
+    if (dati.indirizzo === "") errori += "Inserisci l'indirizzo.<br>";
+    if (dati.citta === "") errori += "Inserisci la città.<br>";
+    if (!/^[0-9]{5}$/.test(dati.cap)) errori += "Il CAP deve contenere esattamente 5 cifre.<br>"; 
+
+    elemento("errori").innerHTML = errori;
+    if (errori !== "") {
+      return;
+    }
+
+    const numero = "MH-" + String(Date.now()).slice(-6);
+    const data = new Date().toLocaleString("it-IT");
+
+    if (creaPDF(dati, numero, data) === false) {
+      return; 
+    }
+
+    elemento("c-nome").textContent = dati.nome;
+    elemento("c-numero").textContent = numero;
+    carrello = [];
+    mostraCarrello();
+    elemento("formAcquirente").reset();
+    mostra("conferma");
+  }
+
+  function creaPDF(dati, numero, data) {
+    if (!window.jspdf) {
+      alert("Libreria jsPDF non caricata: controlla la connessione a Internet.");
+      return false;
+    }
+
+    const doc = new window.jspdf.jsPDF();  
+
+    doc.setFontSize(20);
+    doc.text("MarketHub", 15, 20);
+    doc.setFontSize(10);
+    doc.text("Scontrino n. " + numero + " del " + data, 15, 28);
+
+    doc.text("Cliente: " + dati.nome + " " + dati.cognome, 15, 40);
+    doc.text("E-mail: " + dati.email, 15, 46);
+    doc.text("Telefono: " + (dati.telefono || "-"), 15, 52);
+    doc.text("Spedizione: " + dati.indirizzo + ", " + dati.cap + " " + dati.citta, 15, 58);
+
+    let y = 75;
+    doc.setFont("helvetica", "bold");
+    doc.text("Prodotto", 15, y);
+    doc.text("Q.tà", 125, y, { align: "right" });
+    doc.text("Prezzo", 155, y, { align: "right" });
+    doc.text("Importo", 195, y, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    y += 4;
+    doc.line(15, y, 195, y);
+    y += 6;
+
+    for (let i = 0; i < carrello.length; i++) {
+      const r = carrello[i];
+      const p = trova(r.id);
+
+      doc.text(p.nome.substring(0, 45), 15, y);   
+      doc.text(fmtQta(r.qta, p.unita), 125, y, { align: "right" });
+      doc.text(prezzoUnit(p), 155, y, { align: "right" });
+      doc.text(eur(arrotonda(p.prezzo * r.qta)), 195, y, { align: "right" });
+      y += 7;
+
+      if (y > 270) { 
+        doc.addPage();
+        y = 20;
+      }
+    }
+
+    doc.line(15, y, 195, y);
+    doc.setFontSize(12);
+    doc.text("Totale (IVA inclusa): " + eur(totale()), 195, y + 8, { align: "right" });
+
+    if (dati.note !== "") {
+      doc.setFontSize(9);
+      doc.text(doc.splitTextToSize("Note: " + dati.note, 180), 15, y + 20);
+    }
+
+    doc.save("scontrino_" + numero + ".pdf");
+    return true;
+  }
+
+  mostraCarrello();
+  leggiFood(); 
+  leggiNonFood();
+</script>
+</body>
+</html>
